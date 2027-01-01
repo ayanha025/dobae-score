@@ -1,0 +1,40 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>도배 견적 서비스 화면 평가</title><meta property="og:title" content="도배 견적 서비스 화면 평가"><meta property="og:description" content="화면을 보고 고객의 입장에서 솔직하게 답해 주세요"><link rel="stylesheet" href="style.css">
+<style>.start{max-width:520px;margin:auto;padding:64px 20px}.start p{font-size:16px;margin-top:12px}.start ul{padding-left:20px;color:#5c6470}.start .go{width:100%;min-height:52px;margin-top:20px}
+main{max-width:1040px;margin:auto;padding:32px 20px 96px;display:flex;gap:40px;align-items:flex-start}#w{width:390px;flex:none}#p{width:100%;border-radius:20px;border:1px solid #d8dde4;display:block;background:#fff}
+#q{flex:1;min-width:0;position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto;padding:4px 8px}fieldset{border:0;border-bottom:1px solid #d8dde4;margin:0;padding:20px 0;min-width:0}legend{float:left;width:100%;padding:0;font-weight:700}legend+*{clear:both}
+.o{display:grid;gap:8px;padding-top:10px}.o button{text-align:left;padding:10px 16px;line-height:1.45}.miss legend{color:#c62828}.m{display:block;padding-top:20px;font-weight:700}textarea{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid #cfd4dc;margin-top:10px}.n{display:flex;gap:8px;margin-top:16px}.n .go{flex:1}#s{color:#c62828;min-height:24px}#jump{display:none}
+@media(max-width:800px){main{display:block;padding:16px 16px 96px}#w{width:100%;max-width:430px;margin:0 auto 24px}#q{position:static;max-height:none;overflow:visible;padding:0}#jump{display:block;position:fixed;right:16px;bottom:16px;box-shadow:0 4px 16px #0003}}</style></head><body>
+<section class="start" id="start"><h1>도배 견적 서비스 화면 평가</h1><p>화면을 보고 실제 앱을 사용하는 고객의 입장에서 솔직하게 답해 주세요.</p><ul><li>화면은 18개, 질문은 화면마다 8개예요</li><li>중간에 나가도 같은 브라우저에서 이어서 할 수 있어요</li><li>이름과 연락처는 받지 않아요</li><li>포트폴리오 연구용 화면이고, 실제 서비스가 아니에요</li></ul><button class="go" id="go">평가 시작하기</button></section>
+<main id="main" hidden><div id="w"><img id="p" alt="평가할 화면" width="780"></div><section id="q"></section><button id="jump">화면 다시 보기</button></main>
+<section class="start" id="end" hidden><h1 id="et"></h1><p id="ed"></p><button class="go" id="again"></button></section>
+<script src="common.js"></script><script>
+const KINDS={"1": "상담", "2": "조건", "3": "상담", "4": "견적", "5": "조건", "6": "조건", "7": "상담", "8": "조건", "9": "견적", "10": "상담", "11": "견적", "12": "상담", "13": "견적", "14": "견적", "15": "견적", "16": "조건", "17": "조건", "18": "상담"};const K='dobae-web-1',$=x=>document.getElementById(x);
+let S;try{S=JSON.parse(localStorage[K])}catch{}
+const uuid=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/,'$1-$2-$3-$4-$5')};
+if(!S?.id||S.order?.length!==18){const o=Object.keys(KINDS).map(Number);for(let n=o.length;n>1;){const j=Math.floor(Math.random()*n--);[o[n],o[j]]=[o[j],o[n]]}S={id:uuid(),order:o,v:{},sent:{},i:0}}
+const save=()=>{try{localStorage[K]=JSON.stringify(S)}catch{}};
+const miss=n=>Q.filter(q=>!S.v[n]?.[q[0]]?.length).map(q=>q[0]);
+const pack=n=>{const {memo='',...a}=S.v[n];return {p_person:S.id,p_screen:n,p_a:a,p_memo:memo}};
+// 다 채웠는데 아직 보내지 않았거나 고친 화면을 모두 보낸다. 실패하면 다음에 다시 보낸다.
+let busy=null;function flush(){return busy??=(async()=>{for(const n of S.order){if(!S.v[n]||miss(n).length)continue;const b=pack(n),t=JSON.stringify(b);if(S.sent[n]===t)continue;await rpc('save_answer',b);S.sent[n]=t;save()}})().finally(()=>busy=null)}
+function show(x){for(const k of ['start','main','end'])$(k).hidden=k!==x;scrollTo(0,0)}
+function draw(){const n=S.order[S.i],v=S.v[n]||(S.v[n]={});$('p').src=`img/${n}.jpg`;const nx=S.order[S.i+1];if(nx)new Image().src=`img/${nx}.jpg`;
+$('q').innerHTML=`<h1>${S.i+1} / 18</h1><p>${KIND[KINDS[n]]} 화면</p>`+Q.map(([k,a,b,o],j)=>`<fieldset id="f-${k}"><legend>${j+1}. ${a}</legend>${b?`<p>${b}</p>`:''}<div class="o">${o.map(([x,y])=>`<button type="button" data-k="${k}" data-v="${x}">${y}</button>`).join('')}</div></fieldset>`).join('')+`<label class="m" for="m">추가 의견 (선택 사항)</label><p>어색하거나 불편한 부분과 그 이유를 간단히 적어 주세요.</p><textarea id="m" rows="3" maxlength="1000"></textarea><p id="s" role="status"></p><div class="n"><button id="b">이전</button><button id="f" class="go">${S.i===17?'평가 마치기':'다음 화면 보기'}</button></div>`;
+const mark=()=>$('q').querySelectorAll('[data-k]').forEach(e=>{const {k,v:x}=e.dataset;e.setAttribute('aria-pressed',k==='bad'?!!v.bad?.includes(x):v[k]===x)});mark();
+$('m').value=v.memo||'';$('m').oninput=()=>{v.memo=$('m').value;save()};
+$('q').querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{const {k,v:x}=e.dataset;if(k==='bad'){const h=v.bad||[];v.bad=x==='없음'?[x]:h.includes(x)?h.filter(z=>z!==x):[...h.filter(z=>z!=='없음'),x]}else v[k]=x;if(v[k].length)$('f-'+k).classList.remove('miss');save();mark()});
+const go=d=>{S.i+=d;save();draw();$('q').scrollTop=0;scrollTo(0,0)};
+$('b').disabled=!S.i;$('b').onclick=()=>go(-1);
+$('f').onclick=async()=>{const l=miss(n);if(l.length){l.forEach(k=>$('f-'+k).classList.add('miss'));$('s').textContent=`질문 ${l.length}개에 더 답해 주세요`;$('f-'+l[0]).scrollIntoView({block:'center'});return}
+if(S.i<17){flush().catch(()=>{});go(1)}else finish()}}
+async function finish(){const left=S.order.findIndex(n=>miss(n).length);if(left>=0){S.i=left;save();draw();show('main');return}
+show('end');$('et').textContent='답을 보내고 있어요';$('ed').textContent='';$('again').hidden=true;
+try{if(busy)await busy.catch(()=>{});await flush();$('et').textContent='평가를 마쳤어요';$('ed').textContent='답을 모두 보냈어요. 이 창은 닫아도 돼요';$('again').textContent='답 고치기';$('again').onclick=()=>{S.i=0;save();draw();show('main')}}
+catch{$('et').textContent='답을 보내지 못했어요';$('ed').textContent='답은 이 브라우저에 남아 있어요. 인터넷 연결을 확인하고 다시 보내 주세요';$('again').textContent='다시 보내기';$('again').onclick=finish}$('again').hidden=false}
+if(Object.keys(S.v).some(n=>Object.keys(S.v[n]).length))$('go').textContent='이어서 평가하기';
+$('go').onclick=()=>{save();draw();show('main')};addEventListener('online',()=>flush().catch(()=>{}));flush().catch(()=>{});
+let back=0;const J=$('jump'),inQ=()=>scrollY+innerHeight/2>$('q').offsetTop;
+addEventListener('scroll',()=>{J.textContent=inQ()?'화면 다시 보기':'질문으로 가기'},{passive:true});
+J.textContent='질문으로 가기';J.onclick=()=>{if(inQ()){back=scrollY;scrollTo(0,0)}else{const t=$('q').offsetTop-16;scrollTo(0,back>t?back:t)}};
+new MutationObserver(()=>back=0).observe($('q'),{childList:true});
+</script></body></html>

@@ -1,0 +1,5 @@
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#1b222c;background:#f2f4f7;word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid #cfd4dc;background:#fff;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid #7fb2ee;outline-offset:2px}
+button[aria-pressed=true],.go{background:#1b222c;color:#fff;border-color:#1b222c}button:disabled{opacity:.4;cursor:default}
+h1{font-size:24px;line-height:1.4;margin:0}p{margin:4px 0 0;color:#5c6470;font-size:14px}[hidden]{display:none!important}
