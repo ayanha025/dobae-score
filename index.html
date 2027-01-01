@@ -18,7 +18,7 @@ const pack=n=>{const {memo='',...a}=S.v[n];return {p_person:S.id,p_screen:n,p_a:
 // 다 채웠는데 아직 보내지 않았거나 고친 화면을 모두 보낸다. 실패하면 다음에 다시 보낸다.
 let busy=null;function flush(){return busy??=(async()=>{for(const n of S.order||[]){if(!S.v[n]||miss(n).length)continue;const b=pack(n),t=JSON.stringify(b);if(S.sent[n]===t)continue;await rpc('save_eval',b);S.sent[n]=t;save()}})().finally(()=>busy=null)}
 function show(x){for(const k of ['start','main','end'])$(k).hidden=k!==x;scrollTo(0,0)}
-function draw(){const n=S.order[S.i],v=S.v[n]||(S.v[n]={});$('p').style.aspectRatio='780/'+H[n];$('p').src=`img/${n}.jpg?v=3`;const nx=S.order[S.i+1];if(nx)new Image().src=`img/${nx}.jpg?v=3`;
+function draw(){const n=S.order[S.i],v=S.v[n]||(S.v[n]={});$('p').style.aspectRatio='780/'+H[n];$('p').src=`img/${n}.jpg?v=4`;const nx=S.order[S.i+1];if(nx)new Image().src=`img/${nx}.jpg?v=4`;
 $('q').innerHTML=`<button type="button" id="up">화면 다시 보기</button><h1>${S.i+1} / ${S.order.length}</h1><p>${KIND[KINDS[n]]} 화면</p>`+Q.map(([k,a])=>`<fieldset id="f-${k}"><legend>${a}</legend><div class="o">${O.map(([x,y])=>`<button type="button" data-k="${k}" data-v="${x}">${y}</button>`).join('')}</div></fieldset>`).join('')+`<label class="m" for="m">한마디 (선택)</label><textarea id="m" rows="2" maxlength="1000" placeholder="예: 글자가 작아요"></textarea><p id="s" role="status"></p><div class="n"><button id="b">이전</button><button id="f" class="go">${S.i===S.order.length-1?'평가 마치기':'다음 화면 보기'}</button></div>`;
 const mark=()=>$('q').querySelectorAll('[data-k]').forEach(e=>{const {k,v:x}=e.dataset;e.setAttribute('aria-pressed',v[k]===x)});mark();
 $('m').value=v.memo||'';$('m').oninput=()=>{v.memo=$('m').value;save()};
