@@ -8,7 +8,7 @@ main{max-width:1040px;margin:auto;padding:32px 20px 96px;display:flex;gap:40px;a
 <main id="main" hidden><div id="w"><img id="p" alt="평가할 화면" width="780"></div><section id="q"></section><button id="jump">화면 다시 보기</button></main>
 <section class="start" id="end" hidden><h1 id="et"></h1><p id="ed"></p><button class="go" id="again"></button></section>
 <script src="common.js"></script><script>
-const KINDS={"1": "상담", "2": "조건", "3": "상담", "4": "견적", "5": "조건", "6": "조건", "7": "상담", "8": "조건", "9": "견적", "10": "상담", "11": "견적", "12": "상담", "13": "견적", "14": "견적", "15": "견적", "16": "조건", "17": "조건", "18": "상담"};const K='dobae-web-1',$=x=>document.getElementById(x);
+const KINDS={"1": "상담", "2": "조건", "3": "상담", "4": "견적", "5": "조건", "6": "조건", "7": "상담", "8": "조건", "9": "견적", "10": "상담", "11": "견적", "12": "상담", "13": "견적", "14": "견적", "15": "견적", "16": "조건", "17": "조건", "18": "상담"};const H={1:2448,2:2220,3:2568,4:4470,5:2098,6:2358,7:2388,8:2552,9:4370,10:2556,11:3740,12:2492,13:3908,14:3904,15:3794,16:2298,17:2328,18:2448};const K='dobae-web-1',$=x=>document.getElementById(x);
 let S;try{S=JSON.parse(localStorage[K])}catch{}
 const uuid=()=>{const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/,'$1-$2-$3-$4-$5')};
 if(!S?.id||S.order?.length!==18){const o=Object.keys(KINDS).map(Number);for(let n=o.length;n>1;){const j=Math.floor(Math.random()*n--);[o[n],o[j]]=[o[j],o[n]]}S={id:uuid(),order:o,v:{},sent:{},i:0}}
@@ -18,7 +18,7 @@ const pack=n=>{const {memo='',...a}=S.v[n];return {p_person:S.id,p_screen:n,p_a:
 // 다 채웠는데 아직 보내지 않았거나 고친 화면을 모두 보낸다. 실패하면 다음에 다시 보낸다.
 let busy=null;function flush(){return busy??=(async()=>{for(const n of S.order){if(!S.v[n]||miss(n).length)continue;const b=pack(n),t=JSON.stringify(b);if(S.sent[n]===t)continue;await rpc('save_answer',b);S.sent[n]=t;save()}})().finally(()=>busy=null)}
 function show(x){for(const k of ['start','main','end'])$(k).hidden=k!==x;scrollTo(0,0)}
-function draw(){const n=S.order[S.i],v=S.v[n]||(S.v[n]={});$('p').src=`img/${n}.jpg`;const nx=S.order[S.i+1];if(nx)new Image().src=`img/${nx}.jpg`;
+function draw(){const n=S.order[S.i],v=S.v[n]||(S.v[n]={});$('p').style.aspectRatio='780/'+H[n];$('p').src=`img/${n}.jpg`;const nx=S.order[S.i+1];if(nx)new Image().src=`img/${nx}.jpg`;
 $('q').innerHTML=`<h1>${S.i+1} / 18</h1><p>${KIND[KINDS[n]]} 화면</p>`+Q.map(([k,a,b,o],j)=>`<fieldset id="f-${k}"><legend>${j+1}. ${a}</legend>${b?`<p>${b}</p>`:''}<div class="o">${o.map(([x,y])=>`<button type="button" data-k="${k}" data-v="${x}">${y}</button>`).join('')}</div></fieldset>`).join('')+`<label class="m" for="m">추가 의견 (선택 사항)</label><p>어색하거나 불편한 부분과 그 이유를 간단히 적어 주세요.</p><textarea id="m" rows="3" maxlength="1000"></textarea><p id="s" role="status"></p><div class="n"><button id="b">이전</button><button id="f" class="go">${S.i===17?'평가 마치기':'다음 화면 보기'}</button></div>`;
 const mark=()=>$('q').querySelectorAll('[data-k]').forEach(e=>{const {k,v:x}=e.dataset;e.setAttribute('aria-pressed',k==='bad'?!!v.bad?.includes(x):v[k]===x)});mark();
 $('m').value=v.memo||'';$('m').oninput=()=>{v.memo=$('m').value;save()};
